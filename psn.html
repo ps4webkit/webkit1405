@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>PSN Spoof - Kex by scamsploited made by BelgiumModz</title>
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#070b09;color:#b0c4b8;overflow:auto}
+body{font:13px/1.5 "Cascadia Mono","Consolas","Courier New",monospace;display:flex;flex-direction:column}
+#tabs{display:flex;gap:2px;padding:6px 10px 0;background:#070b09;border-bottom:1px solid #1a2e22;flex:0 0 auto}
+#tabs a{padding:7px 16px;border:1px solid #1a2e22;border-bottom:0;background:#0b120e;color:#6d8f7b;text-decoration:none;font-size:11px;letter-spacing:2px;text-transform:uppercase}
+#tabs a.on{background:#0f2017;color:#54ef92;border-color:#2f6b48}
+#hdr{padding:10px 14px;border-bottom:1px solid #1a2e22;background:#070b09;display:flex;align-items:center;gap:12px;flex:0 0 auto}
+#hdr b{font-size:15px;letter-spacing:3px;color:#eafff1;white-space:nowrap}
+#hdr span{margin-left:auto;padding:4px 10px;border:1px solid #2a4a37;font-size:11px;letter-spacing:2px;color:#8b9690}
+#hdr span.ok{color:#54ef92;border-color:#2f8f56}
+#hdr span.bad{color:#ff6666;border-color:#7a2c2c}
+#wrap{padding:16px;max-width:640px}
+h2{margin:0 0 6px;font-size:14px;letter-spacing:2px;color:#eafff1;font-weight:700}
+p.note{margin:0 0 16px;color:#6d8f7b;font-size:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:10px 0}
+select,input,button{font:700 13px/1.2 "Cascadia Mono","Consolas","Courier New",monospace;letter-spacing:1px;padding:10px 12px;background:#0b2417;color:#eafff1;border:1px solid #3ee07f;border-radius:0}
+select,input{background:#0b120e;border-color:#274231}
+button{cursor:pointer}
+button:hover{background:#123d24;border-color:#9cffc8}
+button:disabled{opacity:.4;cursor:default}
+#cur{color:#54ef92}
+#status{margin-top:14px;padding:10px;border:1px solid #1a2e22;background:#0b120e;white-space:pre-wrap;word-break:break-word;font-size:12px;min-height:60px}
+#status.ok{border-color:#2f8f56;color:#54ef92}
+#status.bad{border-color:#7a2c2c;color:#ff8888}
+a.back{display:inline-block;margin-top:18px;color:#6d8f7b;font-size:12px;text-decoration:none}
+</style></head><body>
+<div id="tabs"><a href="./">Jailbreak</a><a class="on" href="psn.html">PSN Spoof</a></div>
+<div id="hdr"><b>Kex by scamsploited made by BelgiumModz</b><span id="st">PSN SPOOF</span></div>
+<div id="wrap">
+<h2>PSN FIRMWARE SPOOF</h2>
+<p class="note">Patches the PS4 kernel firmware version globals (machdep.upd_version / lower_limit_upd_version) live. GoldHEN with BinLoader/FTP must be running.</p>
+<div class="row"><span>Current:</span><span id="cur">reading...</span></div>
+<div class="row">
+  <select id="ver">
+    <option value="14.05">14.05</option>
+    <option value="14.04">14.04</option>
+    <option value="14.03">14.03</option>
+    <option value="14.02">14.02</option>
+    <option value="14.00">14.00</option>
+    <option value="13.50">13.50</option>
+    <option value="13.00">13.00</option>
+    <option value="12.52">12.52</option>
+    <option value="12.50">12.50</option>
+    <option value="11.00">11.00</option>
+    <option value="9.00">9.00</option>
+    <option value="custom">custom</option>
+  </select>
+  <input id="custom" placeholder="14.04" style="width:110px;display:none">
+  <button id="apply">Apply Spoof</button>
+  <button id="restore">Restore 14.05</button>
+  <button id="refresh">Refresh</button>
+</div>
+<div id="status">idle</div>
+</div>
+<script>
+(function(){
+  var api = "";
+  if (location.protocol === "https:" && !location.hostname.match(/trycloudflare\.com$/)) {
+    api = "https://checkout-dim-color-agreement.trycloudflare.com";
+  }
+  var st = document.getElementById("st");
+  var cur = document.getElementById("cur");
+  var statusEl = document.getElementById("status");
+  var sel = document.getElementById("ver");
+  var custom = document.getElementById("custom");
+  function setSt(t, ok){ st.textContent = t; st.className = ok === true ? "ok" : (ok === false ? "bad" : ""); }
+  function setStatus(t, ok){ statusEl.textContent = t; statusEl.className = ok === true ? "ok" : (ok === false ? "bad" : ""); }
+  function call(ver, label){
+    var url = api + "/api/psnspoof" + (ver ? ("?ver=" + encodeURIComponent(ver)) : "");
+    setSt("WORKING", null);
+    setStatus((label || "Reading status") + "...");
+    fetch(url, {cache:"no-store"}).then(function(r){ return r.json(); }).then(function(j){
+      if (!j || !j.ok) {
+        setSt("ERROR", false);
+        setStatus("ERROR: " + ((j && (j.error || j.message)) || "unknown"), false);
+        return;
+      }
+      if (ver) {
+        cur.textContent = j.version + "  (word " + j.word + ")";
+        setSt("APPLIED", true);
+        setStatus("OK - PSN firmware global set to " + j.version + "\nreadback: upd=" + j.readback_upd + " low=" + j.readback_low + "\nkernel=" + j.kernel_base, true);
+      } else {
+        cur.textContent = j.version + "  (word " + j.upd_word + ")";
+        setSt("READY", true);
+        setStatus("Current kernel version: " + j.version + "  (upd=" + j.upd_word + " low=" + j.low_word + ")\nkernel=" + j.kernel_base, true);
+      }
+    }).catch(function(e){
+      setSt("ERROR", false);
+      setStatus("ERROR: " + e + "\nIs the local Kex host running on the PC and GoldHEN active?", false);
+    });
+  }
+  sel.onchange = function(){ custom.style.display = sel.value === "custom" ? "inline-block" : "none"; };
+  document.getElementById("apply").onclick = function(){
+    var v = sel.value === "custom" ? custom.value.trim() : sel.value;
+    if (!v) { setStatus("Enter a version, e.g. 14.04", false); return; }
+    call(v, "Applying PSN spoof " + v);
+  };
+  document.getElementById("restore").onclick = function(){ sel.value = "14.05"; custom.style.display="none"; call("14.05", "Restoring 14.05"); };
+  document.getElementById("refresh").onclick = function(){ call("", "Refreshing status"); };
+  call("", "Reading status");
+})();
+</script>
+</body></html>
